@@ -34,6 +34,9 @@ jobs:
           SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
         run: python build_static.py
       - uses: actions/configure-pages@v5
+        with:
+          # Create/configure the Pages site automatically (Source: GitHub Actions) if it is not enabled yet.
+          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
