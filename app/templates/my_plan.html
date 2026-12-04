@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}My Plan | {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="wrap page-head">
+  <h1>🔒 My Plan</h1>
+  <p class="lead">A private workspace that pulls together the results you save. Stored only in this browser.</p>
+</div>
+<div class="wrap">
+  <div data-plan-summary class="plan-grid"></div>
+  <p class="muted" data-plan-empty>Save results from any calculator and they will appear here, grouped by category.</p>
+</div>
+{% endblock %}

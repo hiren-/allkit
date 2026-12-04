@@ -1,0 +1,73 @@
+{# schema-driven inputs. `schema` and `values` are in scope. #}
+{% for f in schema.inputs %}
+{% set val = values.get(f.id) %}
+{% if f.type in ('number', 'slider', 'range') %}
+<div class="field" data-field="{{ f.id }}">
+  <div class="field-label-row">
+    <label for="in-{{ f.id }}">{{ f.label }}</label>
+    {% if f.get('unit') == 'currency' %}<span class="unit-chip">{{ '₹' if schema.currency == 'INR' else '$' }}</span>
+    {% elif f.get('unit') == 'percent' %}<span class="unit-chip">%</span>
+    {% elif f.get('unit') %}<span class="unit-chip">{{ f.unit }}</span>{% endif %}
+  </div>
+  <input type="number" id="in-{{ f.id }}" data-input="{{ f.id }}" data-type="number" inputmode="decimal"
+         value="{{ val if val is not none else '' }}"
+         {% if f.get('step') is not none %}step="{{ f.step }}"{% endif %}
+         {% if f.get('min') is not none %}min="{{ f.min }}"{% endif %}
+         {% if f.get('max') is not none %}max="{{ f.max }}"{% endif %}>
+  {% if f.get('slider') %}
+  <input type="range" class="range" data-slider="{{ f.id }}" aria-label="{{ f.label }} slider"
+         value="{{ val if val is not none else (f.get('min') or 0) }}"
+         {% if f.get('min') is not none %}min="{{ f.min }}"{% endif %}
+         {% if f.get('max') is not none %}max="{{ f.max }}"{% endif %}
+         step="{{ f.get('step') or 1 }}">
+  {% endif %}
+  {% if f.get('help') %}<p class="help">{{ f.help }}</p>{% endif %}
+</div>
+{% elif f.type == 'radio' %}
+<fieldset class="field" data-field="{{ f.id }}">
+  <legend>{{ f.label }}</legend>
+  <div class="seg">
+    {% for o in f.options %}
+    <label class="seg-item">
+      <input type="radio" name="{{ f.id }}" data-input="{{ f.id }}" data-type="radio" value="{{ o.value }}"
+             {% if val == o.value %}checked{% endif %}>
+      <span>{{ o.label }}</span>
+    </label>
+    {% endfor %}
+  </div>
+</fieldset>
+{% elif f.type == 'select' %}
+<div class="field" data-field="{{ f.id }}">
+  <label for="in-{{ f.id }}">{{ f.label }}</label>
+  <select id="in-{{ f.id }}" data-input="{{ f.id }}" data-type="select">
+    {% for o in f.options %}<option value="{{ o.value }}" {% if val == o.value %}selected{% endif %}>{{ o.label }}</option>{% endfor %}
+  </select>
+  {% if f.get('help') %}<p class="help">{{ f.help }}</p>{% endif %}
+</div>
+{% elif f.type == 'textarea' %}
+<div class="field" data-field="{{ f.id }}">
+  <label for="in-{{ f.id }}">{{ f.label }}</label>
+  <textarea id="in-{{ f.id }}" data-input="{{ f.id }}" data-type="textarea" rows="{{ f.get('rows', 6) }}"
+            placeholder="{{ f.get('placeholder', '') }}">{{ val or '' }}</textarea>
+  {% if f.get('help') %}<p class="help">{{ f.help }}</p>{% endif %}
+</div>
+{% elif f.type == 'checkbox' %}
+<label class="field switch-field" data-field="{{ f.id }}">
+  <input type="checkbox" data-input="{{ f.id }}" data-type="checkbox" {% if val %}checked{% endif %}>
+  <span class="switch"></span>
+  <span>{{ f.label }}</span>
+</label>
+{% elif f.type == 'date' %}
+<div class="field" data-field="{{ f.id }}">
+  <label for="in-{{ f.id }}">{{ f.label }}</label>
+  <input type="date" id="in-{{ f.id }}" data-input="{{ f.id }}" data-type="date" value="{{ val or '' }}">
+  {% if f.get('help') %}<p class="help">{{ f.help }}</p>{% endif %}
+</div>
+{% else %}
+<div class="field" data-field="{{ f.id }}">
+  <label for="in-{{ f.id }}">{{ f.label }}</label>
+  <input type="text" id="in-{{ f.id }}" data-input="{{ f.id }}" data-type="text" value="{{ val or '' }}">
+  {% if f.get('help') %}<p class="help">{{ f.help }}</p>{% endif %}
+</div>
+{% endif %}
+{% endfor %}

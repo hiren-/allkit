@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}{{ schema.title }} | {{ site_name }}{% endblock %}
+{% block description %}{{ schema.description }}{% endblock %}
+{% block canonical %}<link rel="canonical" href="{{ site_url }}{{ schema.url or ('/' ~ schema.category ~ '/' ~ schema.slug) }}">{% endblock %}
+{% block head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": {{ schema.title|tojson }},
+  "applicationCategory": "{{ 'FinanceApplication' if schema.category in ['wealth','finance','ca-tax','trading','govt-schemes','commerce'] else 'UtilitiesApplication' }}",
+  "operatingSystem": "Web",
+  "description": {{ schema.description|tojson }},
+  "url": "{{ site_url }}{{ schema.url or ('/' ~ schema.category ~ '/' ~ schema.slug) }}",
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}
+}
+</script>
+{% if schema.content and schema.content.get('faq') %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {% for f in schema.content.faq %}{"@type": "Question", "name": {{ f.q|tojson }}, "acceptedAnswer": {"@type": "Answer", "text": {{ f.a|tojson }}}}{{ "," if not loop.last }}{% endfor %}
+  ]
+}
+</script>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a> <span>/</span>
+    <a href="{{ category_url }}">{{ category.title if category else schema.category }}</a> <span>/</span>
+    <span>{{ schema.title }}</span>
+  </nav>
+</div>
+
+<div class="wrap calc-head">
+  <h1>{{ schema.h1 or schema.title }}</h1>
+  <p class="lead">{{ schema.description }}</p>
+  <p class="calc-meta muted">
+    {% if schema.get('reviewed_on') %}Formulas and rates last reviewed {{ schema.reviewed_on }} · {% endif %}
+    <span data-view-count>1</span> views · <span data-helpful-count>0</span> found this helpful
+  </p>
+</div>
+
+<div class="wrap calc-layout" data-calc data-slug="{{ schema.slug }}" data-category="{{ schema.category }}" data-engine="{{ schema.engine }}" data-currency="{{ schema.currency }}"
+     data-api="{{ config.api or ('/api/compute/' ~ schema.category ~ '/' ~ schema.slug) }}" data-export-base="{{ export_base|default('/api/export') }}">
+  <!-- inputs -->
+  <section class="calc-inputs card" aria-label="Your inputs">
+    <div class="calc-inputs-head">
+      <h2>Your inputs</h2>
+      <button class="btn btn-ghost btn-sm" data-reset>Reset</button>
+    </div>
+    {% include "partials/inputs.html" %}
+    <p class="muted small">Results update instantly as you type.</p>
+  </section>
+
+  <!-- results -->
+  <section class="calc-results" aria-label="Results" aria-live="polite">
+    <div data-results>
+      {% include "partials/results.html" %}
+    </div>
+
+    {% include "partials/actions.html" %}
+
+    {% include "partials/rating.html" %}
+
+    {% if vm and vm.tables %}
+    <div class="card calc-table-card" data-tables>
+      {% include "partials/table.html" %}
+    </div>
+    {% endif %}
+
+    <p class="disclaimer muted small">
+      For education only: results are estimates based on the inputs you provide and are not financial advice.
+    </p>
+  </section>
+</div>
+
+{% include "partials/content.html" %}
+
+<section class="wrap">
+  <h2 class="section-title">Related calculators</h2>
+  <div class="tool-grid tool-grid-3">
+    {% for t in related %}
+    <a class="tool-card card" href="{{ t.url or ('/' ~ t.category ~ '/' ~ t.slug) }}">
+      <span class="tool-card-title">{{ t.title }}</span>
+      <span class="tool-card-desc">{{ t.description }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="embed-overlay" data-embed-overlay hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Embed widget">
+    <h3>Embed this calculator</h3>
+    <p class="muted small">Copy the code below onto your site.</p>
+    <textarea class="embed-code" readonly><iframe src="{{ site_url }}{{ schema.url or ('/' ~ schema.category ~ '/' ~ schema.slug) }}/embed" width="100%" height="720" style="border:0;border-radius:10px" loading="lazy" title="{{ schema.title }}"></iframe></textarea>
+    <div class="row-end"><button class="btn btn-ghost" data-copy-embed>Copy code</button><button class="btn btn-primary" data-close-embed>Done</button></div>
+  </div>
+</div>
+
+<script type="application/json" id="ce-config">{{ config_json|safe }}</script>
+<script type="application/json" id="ce-initial-vm">{{ vm_json|safe }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/runtime.js" defer></script>
+{% endblock %}

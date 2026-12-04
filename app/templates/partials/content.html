@@ -1,0 +1,47 @@
+{% set content = schema.get('content') or {} %}
+{% if content %}
+<div class="wrap calc-content">
+  {% if content.get('how_it_works') %}
+  <section class="prose">
+    <h2>How the {{ schema.title.split(':')[0] }} works</h2>
+    {% for p in content.how_it_works %}<p>{{ p }}</p>{% endfor %}
+    {% if content.get('formula') %}<pre class="formula">{{ content.formula }}</pre>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if content.get('how_to') %}
+  <section class="prose">
+    <h2>How to use it</h2>
+    <ol>{% for step in content.how_to %}<li>{{ step }}</li>{% endfor %}</ol>
+  </section>
+  {% endif %}
+
+  {% if content.get('worked_example') %}
+  {% set ex = content.worked_example %}
+  <section class="prose">
+    <h2>Worked example</h2>
+    {% if ex is mapping %}
+      {% if ex.get('title') %}<p><strong>{{ ex.title }}</strong></p>{% endif %}
+      <ul>{% for s in ex.get('steps', []) %}<li>{{ s }}</li>{% endfor %}</ul>
+      {% if ex.get('conclusion') %}<p>{{ ex.conclusion }}</p>{% endif %}
+    {% else %}
+      <p>{{ ex }}</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if content.get('faq') %}
+  <section class="prose">
+    <h2>Frequently asked questions</h2>
+    <div class="faq">
+      {% for f in content.faq %}
+      <details class="faq-item">
+        <summary>{{ f.q }}</summary>
+        <p>{{ f.a }}</p>
+      </details>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endif %}

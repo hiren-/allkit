@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}My saved results | {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="wrap page-head">
+  <h1>My saved results</h1>
+  <p class="lead">Results you save are stored privately in this browser (localStorage). Nothing is uploaded.</p>
+</div>
+<div class="wrap">
+  <div data-saved-list class="saved-list"></div>
+  <p class="muted" data-saved-empty>You have not saved any results yet. Open a calculator and press “Save result”.</p>
+</div>
+{% endblock %}

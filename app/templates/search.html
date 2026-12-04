@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Search{% if q %} “{{ q }}”{% endif %} | {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="wrap page-head">
+  <h1>Search calculators</h1>
+  <form class="search-page-form" action="/search" method="get">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search calculators…" autofocus>
+    <button class="btn btn-primary" type="submit">Search</button>
+  </form>
+</div>
+
+<div class="wrap">
+  {% if q %}
+    <p class="muted">{{ results|length }} result(s) for “{{ q }}”</p>
+    <div class="tool-grid tool-grid-3">
+      {% for r in results %}
+      <a class="tool-card card" href="{{ r.u }}">
+        <span class="tool-card-title">{{ r.n }}</span>
+        <span class="tool-card-desc">{{ r.s }}</span>
+        <span class="tag">{{ r.c }}</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% if not results %}<p>No calculators matched. Try a different term.</p>{% endif %}
+  {% else %}
+    <p class="muted">Type a query above, or press <kbd>Ctrl</kbd>+<kbd>K</kbd> anywhere.</p>
+  {% endif %}
+</div>
+{% endblock %}

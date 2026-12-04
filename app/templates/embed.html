@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ schema.title }} — embed</title>
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+  <link rel="stylesheet" href="/static/css/calculator.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="embed-body" data-calc data-slug="{{ schema.slug }}" data-category="{{ schema.category }}" data-engine="{{ schema.engine }}" data-currency="{{ schema.currency }}" data-api="{{ config.api }}" data-export-base="/api/export">
+  <div class="embed-wrap">
+    <h2 class="embed-title">{{ schema.title }}</h2>
+    <section class="calc-inputs card">{% include "partials/inputs.html" %}</section>
+    <section class="calc-results"><div data-results>{% include "partials/results.html" %}</div></section>
+  </div>
+  <script type="application/json" id="ce-config">{{ config_json|safe }}</script>
+  <script type="application/json" id="ce-initial-vm">{{ vm_json|safe }}</script>
+  <script src="/static/vendor/chart-4.4.6.umd.min.js"></script>
+  <script src="/static/js/pages.js"></script>
+  <script src="/static/js/runtime.js"></script>
+</body>
+</html>

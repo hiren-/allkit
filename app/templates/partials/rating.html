@@ -1,0 +1,9 @@
+{# rating widget #}
+<div class="card rating-card" data-rating>
+  <span class="muted small">Rate this calculator</span>
+  <div class="rating-buttons">
+    {% for i in [1,2,3,4,5] %}
+    <button class="rating-btn" data-rating-value="{{ i }}" aria-label="Rate {{ i }}">★</button>
+    {% endfor %}
+  </div>
+</div>

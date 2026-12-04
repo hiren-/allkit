@@ -1,0 +1,68 @@
+{# server-rendered results; runtime.js reproduces this markup from the view-model #}
+{% if vm %}
+  {% if vm.get('summary') %}
+  <div class="result-summary card">
+    <p class="result-label">{{ vm.summary.label }}</p>
+    <p class="result-value">{{ vm.summary.value }}</p>
+    {% if vm.summary.get('sub') %}<p class="result-sub">{{ vm.summary.sub }}</p>{% endif %}
+  </div>
+  {% endif %}
+
+  {% if vm.get('cards') %}
+  <div class="result-cards">
+    {% for c in vm.cards %}
+    <div class="result-card card">
+      <span class="muted small">{{ c.label }}</span>
+      <strong>{{ c.value }}</strong>
+      {% if c.get('sub') %}<span class="muted small">{{ c.sub }}</span>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if vm.get('stats') %}
+  <div class="result-stats card">
+    {% for s in vm.stats %}
+    <div class="result-stat">
+      <span class="muted small">{{ s.label }}</span>
+      <strong>{{ s.value }}</strong>
+      {% if s.get('sub') %}<span class="muted small">{{ s.sub }}</span>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if vm.get('chart') %}
+  <div class="result-chart card">
+    <canvas data-chart height="260"></canvas>
+  </div>
+  {% endif %}
+
+  {% if vm.get('output') %}
+  <div class="card result-output">
+    <p class="result-label">{{ vm.output.label }}</p>
+    <pre class="output-box">{{ vm.output.text }}</pre>
+    {% if vm.output.get('hint') %}<p class="muted small">{{ vm.output.hint }}</p>{% endif %}
+  </div>
+  {% endif %}
+
+  {% if vm.get('milestones') %}
+  <div class="card result-milestones">
+    <p class="result-label">🎯 Milestones</p>
+    <ul class="milestone-list">
+      {% for m in vm.milestones %}
+      <li class="milestone {{ 'done' if m.reached else '' }}">
+        <div class="milestone-head"><strong>{{ m.label }}</strong><span class="muted small">{{ m.sub }}</span></div>
+        {% if m.get('pct') is not none %}
+        <div class="bar"><span style="width: {{ m.pct }}%"></span></div>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  {% if vm.get('note') %}<p class="muted small">{{ vm.note }}</p>{% endif %}
+{% else %}
+  <div class="card result-summary"><p class="muted">Enter your inputs to see results.</p></div>
+{% endif %}

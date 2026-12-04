@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ site_name }} — {{ total }} free calculators & utilities in one kit{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">{{ total }} tools · {{ categories|length }} categories · no uploads</p>
+      <h1>Every tool you need,<br>in one kit.</h1>
+      <p class="lead">Money, health, code, text, design, data and more — fast, private calculators and
+        utilities that all run locally in your browser, with live charts, tables and Excel export.</p>
+      <button class="search-hero" data-open-search>
+        <i data-lucide="search"></i>
+        <span>Search “SIP”, “EMI”, “JSON”, “BMI”, “color”…</span>
+        <kbd>⌘K</kbd>
+      </button>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="/catalog">Browse all {{ total }} tools</a>
+        {% if examples %}<a class="btn btn-ghost" href="{{ examples[0].schema.url }}">Try a tool</a>{% endif %}
+      </div>
+    </div>
+
+    <div class="hero-preview card">
+      <div class="tablist" role="tablist" aria-label="Examples">
+        {% for ex in examples %}
+        <button class="tab" role="tab" data-example-tab="{{ loop.index0 }}" aria-selected="{{ 'true' if loop.first else 'false' }}">{{ ex.schema.title.split(':')[0].replace(' Calculator','').replace(' Converter','') }}</button>
+        {% endfor %}
+      </div>
+      {% for ex in examples %}
+      <div class="example-panel" data-example-panel="{{ loop.index0 }}" {% if not loop.first %}hidden{% endif %}>
+        <p class="example-title">{{ ex.schema.title }}</p>
+        {% if ex.vm and ex.vm.summary %}
+        <p class="example-value">{{ ex.vm.summary.value }}</p>
+        <p class="muted">{{ ex.vm.summary.sub }}</p>
+        {% elif ex.vm and ex.vm.output %}
+        <p class="example-value" style="font-size:1.1rem;word-break:break-word">{{ ex.vm.output.text[:60] }}</p>
+        {% endif %}
+        <a class="btn btn-primary btn-sm" href="{{ ex.schema.url }}">Open {{ ex.schema.title.split(':')[0] }} →</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="browse">
+  <h2 class="section-title">Browse categories</h2>
+  <div class="cat-pills">
+    {% for c in categories %}{% if c.tools %}<a class="pill" href="/{{ c.key }}">{{ c.title }} <span class="muted">{{ c.tools|length }}</span></a>{% endif %}{% endfor %}
+  </div>
+
+  {% for c in categories %}{% if c.tools %}
+  <div class="cat-block" id="{{ c.key }}" style="--cat: var(--c{{ (loop.index0 % 8) + 1 }})">
+    <div class="cat-block-head">
+      <h3>{{ c.title }}</h3>
+      <a class="link-more" href="/{{ c.key }}">View all {{ c.tools|length }} →</a>
+    </div>
+    <div class="tool-grid tool-grid-3">
+      {% for t in c.tools[:6] %}
+      <a class="tool-card card" href="{{ t.url }}">
+        <span class="tool-card-title">{{ t.title }}</span>
+        <span class="tool-card-desc">{{ t.description }}</span>
+        {% if t.get('highlights') %}<span class="tool-card-tags">{% for h in t.highlights[:2] %}<span class="tag">{{ h }}</span>{% endfor %}</span>{% endif %}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}{% endfor %}
+</section>
+
+<script>
+  document.querySelectorAll('[data-example-tab]').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      var idx = tab.getAttribute('data-example-tab');
+      document.querySelectorAll('[data-example-tab]').forEach(function (t) {
+        t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+      });
+      document.querySelectorAll('[data-example-panel]').forEach(function (p) {
+        p.hidden = p.getAttribute('data-example-panel') !== idx;
+      });
+    });
+  });
+</script>
+{% endblock %}

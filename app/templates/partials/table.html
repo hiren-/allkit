@@ -1,0 +1,25 @@
+{# tables card contents; runtime.js rebuilds this same markup #}
+<div class="table-toolbar">
+  <div class="tablist" role="tablist">
+    {% for key, table in vm.tables.items() %}
+    <button class="tab" role="tab" data-table-tab="{{ key }}" aria-selected="{{ 'true' if loop.first else 'false' }}">{{ table.title or key }}</button>
+    {% endfor %}
+  </div>
+  <div class="table-actions">
+    <button class="btn btn-ghost btn-sm" data-export="csv" data-slug="{{ schema.slug }}">CSV</button>
+    <button class="btn btn-ghost btn-sm" data-export="xlsx" data-slug="{{ schema.slug }}">Excel</button>
+    <button class="btn btn-ghost btn-sm" data-print>Print</button>
+  </div>
+</div>
+{% for key, table in vm.tables.items() %}
+<div class="table-wrap" data-table-panel="{{ key }}" {% if not loop.first %}hidden{% endif %}>
+  <table class="data-table">
+    <thead><tr>{% for col in table.columns %}<th>{{ col }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in table.rows %}
+      <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endfor %}

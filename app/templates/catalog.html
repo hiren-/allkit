@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}All tools — {{ registry.tools|length }} calculators & utilities | {{ site_name }}{% endblock %}
+{% block description %}Browse all {{ registry.tools|length }} Allkit tools across {{ categories|length }} categories — money, health, code, text, design, data, security and more.{% endblock %}
+
+{% block content %}
+<div class="wrap page-head">
+  <nav class="breadcrumb"><a href="/">Home</a> <span>/</span> <span>All tools</span></nav>
+  <h1>All tools</h1>
+  <p class="lead">{{ registry.tools|length }} calculators and utilities across {{ categories|length }} categories — all processed locally in your browser.</p>
+  <form class="search-page-form" action="/catalog" method="get">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search {{ registry.tools|length }} tools…">
+    <button class="btn btn-primary" type="submit">Search</button>
+  </form>
+</div>
+
+<div class="wrap">
+  <div class="cat-pills">
+    <a class="pill {% if not active %}is-active{% endif %}" href="/catalog">All {{ registry.tools|length }}</a>
+    {% for c in categories %}{% if c.tools %}
+    <a class="pill {% if active and active.key == c.key %}is-active{% endif %}" href="/catalog?c={{ c.key }}">{{ c.title }} <span class="muted">{{ c.tools|length }}</span></a>
+    {% endif %}{% endfor %}
+  </div>
+
+  {% if active %}
+  <div class="tool-grid tool-grid-3">
+    {% for t in active.tools %}
+    <a class="tool-card card" style="--cat: var(--c{{ (loop.index0 % 8) + 1 }})" href="{{ t.url }}">
+      <span class="tool-card-title">{{ t.title }}</span>
+      <span class="tool-card-desc">{{ t.description }}</span>
+      {% if t.get('highlights') %}<span class="tool-card-tags">{% for h in t.highlights[:2] %}<span class="tag">{{ h }}</span>{% endfor %}</span>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  {% for c in categories %}{% if c.tools %}
+  <div class="cat-block" style="--cat: var(--c{{ (loop.index0 % 8) + 1 }})">
+    <div class="cat-block-head">
+      <h3>{{ c.title }} <span class="muted" style="font-size:.8rem;font-weight:600">{{ c.tools|length }}</span></h3>
+      <a class="link-more" href="/{{ c.key }}">View all {{ c.tools|length }} →</a>
+    </div>
+    <div class="tool-grid tool-grid-3">
+      {% for t in c.tools[:6] %}
+      <a class="tool-card card" href="{{ t.url }}">
+        <span class="tool-card-title">{{ t.title }}</span>
+        <span class="tool-card-desc">{{ t.description }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}{% endfor %}
+  {% endif %}
+</div>
+{% endblock %}

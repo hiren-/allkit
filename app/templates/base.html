@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site_name }} — every tool you need, in one kit{% endblock %}</title>
+  <meta name="description" content="{% block description %}Allkit is a private, in-browser kit of {{ registry.tools|length }} calculators and utilities — money, health, code, text, design and more.{% endblock %}">
+  {% block canonical %}{% endblock %}
+  <meta name="theme-color" content="#eee9df">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+  <link rel="stylesheet" href="/static/css/calculator.css">
+  {% block head %}{% endblock %}
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('ce-theme');
+        var dark = t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner wrap">
+      <a class="brand" href="/" aria-label="{{ site_name }} home">
+        <span class="brand-mark"><i data-lucide="boxes"></i></span>
+        <span class="brand-name">{{ site_name }}</span>
+      </a>
+      <button class="topbar-search" data-open-search>
+        <i data-lucide="search"></i>
+        <span>Search {{ registry.tools|length }} tools</span>
+        <kbd>⌘K</kbd>
+      </button>
+      <div class="topbar-actions">
+        <a class="icon-btn" href="/catalog" title="All tools"><i data-lucide="layout-grid"></i><span class="search-btn-label">All tools</span></a>
+        <a class="icon-btn saved-btn" href="/saved" aria-label="My saved results">
+          <i data-lucide="bookmark"></i><span class="search-btn-label">Saved</span>
+          <span class="saved-count" data-saved-count>0</span>
+        </a>
+        <button class="icon-btn" data-toggle-theme aria-label="Toggle dark mode"><i data-lucide="moon" data-theme-icon></i></button>
+        <div class="nav-drop menu-toggle">
+          <button class="icon-btn" aria-haspopup="true"><i data-lucide="menu"></i></button>
+          <div class="nav-menu">
+            <a href="/"><i data-lucide="home"></i> Home</a>
+            <a href="/catalog"><i data-lucide="layout-grid"></i> All tools <span class="nav-menu-count">{{ registry.tools|length }}</span></a>
+            {% for c in sidebar_categories() %}<a href="/{{ c.key }}"><i data-lucide="{{ tool_icon(c.key) }}"></i> {{ c.title }}<span class="nav-menu-count">{{ c.tools|length }}</span></a>{% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Sidebar">
+      <button class="side-search" data-open-search><i data-lucide="search"></i> Search <kbd>⌘K</kbd></button>
+      <a class="side-link {% if request.path == '/' %}is-active{% endif %}" href="/"><i data-lucide="home"></i> Home</a>
+      <a class="side-link {% if request.path in ['/catalog', '/tools'] %}is-active{% endif %}" href="/catalog"><i data-lucide="layout-grid"></i> All tools <span class="side-count">{{ registry.tools|length }}</span></a>
+      <a class="side-link {% if request.path == '/saved' %}is-active{% endif %}" href="/saved"><i data-lucide="bookmark"></i> Saved <span class="side-count" data-saved-count>0</span></a>
+      <a class="side-link {% if request.path == '/my-plan' %}is-active{% endif %}" href="/my-plan"><i data-lucide="lock"></i> My Plan</a>
+
+      <div class="side-group-label" style="margin-top:14px">Categories <span>{{ categories|length }}</span></div>
+      {% for c in sidebar_categories() %}
+      <a class="side-link {% if request.path == '/' + c.key %}is-active{% endif %}" href="/{{ c.key }}">
+        <i data-lucide="{{ tool_icon(c.key) }}"></i> {{ c.title }}
+        {% if c.tools %}<span class="side-count">{{ c.tools|length }}</span>{% else %}<span class="soon">soon</span>{% endif %}
+      </a>
+      {% endfor %}
+
+      <div class="side-foot"><a class="side-link" href="/about"><i data-lucide="info"></i> About</a></div>
+    </aside>
+
+    <main id="main" class="site-main">
+      {% block content %}{% endblock %}
+
+      <footer class="site-footer">
+        <div class="wrap footer-grid">
+          <div>
+            <a class="brand" href="/"><span class="brand-mark"><i data-lucide="boxes"></i></span><span class="brand-name">{{ site_name }}</span></a>
+            <p class="muted small" style="margin-top:10px">{{ registry.tools|length }} tools across {{ categories|length }} categories. Private by design — everything runs locally in your browser.</p>
+          </div>
+          <div class="footer-cols">
+            {% for c in categories[:9] %}<a href="/{{ c.key }}">{{ c.title }}</a>{% endfor %}
+          </div>
+          <div class="footer-cols">
+            {% for c in categories[9:18] %}<a href="/{{ c.key }}">{{ c.title }}</a>{% endfor %}
+            <a href="/catalog">All tools →</a>
+          </div>
+        </div>
+        <div class="wrap footer-bottom muted">
+          <span>© {{ site_name }}. For education only — not financial advice.</span>
+          <span>Built with Flask.</span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- search dialog -->
+  <div class="search-overlay" data-search-overlay hidden>
+    <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search tools">
+      <div class="search-input-row">
+        <i data-lucide="search"></i>
+        <input type="search" data-search-input placeholder="Search {{ registry.tools|length }} tools…" autocomplete="off">
+        <kbd>Esc</kbd>
+      </div>
+      <div class="search-results" data-search-results>
+        <p class="search-hint">Type to search {{ registry.tools|length }} tools.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" data-toast-stack aria-live="polite"></div>
+
+  <script src="https://unpkg.com/lucide@0.454.0/dist/umd/lucide.min.js"></script>
+  <script src="/static/vendor/chart-4.4.6.umd.min.js" defer></script>
+  <script src="/static/js/search.js" defer></script>
+  <script src="/static/js/theme.js" defer></script>
+  <script src="/static/js/saved.js" defer></script>
+  <script src="/static/js/pwa.js" defer></script>
+  <script src="/static/js/icons.js" defer></script>
+  <script src="/static/js/pages.js" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

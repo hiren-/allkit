@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}About | {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="wrap page-head">
+  <h1>About {{ site_name }}</h1>
+</div>
+<div class="wrap prose">
+  <p>{{ site_name }} is a private, in-browser kit of <strong>{{ total }} tools</strong> across
+    {{ categories|length }} categories — money and tax calculators, health and fitness, engineering,
+    plus developer, text, data, design, security and everyday utilities.</p>
+  <h2>One kit, no uploads</h2>
+  <ul>
+    <li>Every tool runs on the Python backend — or, on static hosting, in your browser via Pyodide.</li>
+    <li>Each tool is defined once (inputs, copy, FAQ, related) and rendered by one shared runtime.</li>
+    <li>Live results, charts, year-wise tables, CSV/Excel export and share links come for free.</li>
+  </ul>
+  <h2>Privacy</h2>
+  <p>Saved results and “My Plan” live in your browser’s localStorage. No account, no upload.</p>
+  <h2>Disclaimer</h2>
+  <p>All results are estimates for education only and are not financial or professional advice.</p>
+</div>
+{% endblock %}
